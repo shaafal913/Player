@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Player Video App</title>
+  <style>
+    /* Ad Page Styles */
+    #adPage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+    
+    #adContainer {
+      width: 100%;
+      max-width: 800px;
+      height: 450px;
+      background-color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      margin-bottom: 20px;
+    }
+    
+    #skipButton {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      display: none;
+    }
+    
+    #skipButton:hover {
+      background-color: rgba(0, 0, 0, 0.7);
+    }
+    
+    .ad-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background-color: rgba(0, 0, 0, 0.5);
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    
+    .timer-container {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    
+    /* Main App Styles (hidden initially) */
+    #mainApp {
+      display: none;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+
+    .container {
+      text-align: center;
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      max-width: 90%;
+    }
+
+    input[type="text"] {
+      width: 300px;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      max-width: 90%;
+    }
+
+    #playButton {
+      padding: 10px 20px;
+      background-color: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #playButton:hover {
+      background-color: #218838;
+    }
+
+    .players {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    iframe {
+      width: 100%;
+      height: 200px;
+      border: none;
+      border-radius: 5px;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+      .players {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    
+    @media (max-width: 900px) {
+      .players {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 600px) {
+      .players {
+        grid-template-columns: 1fr;
+      }
+      
+      #adContainer {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ad Page -->
+  <div id="adPage">
+    <div class="ad-label">Advertisement</div>
+    <div class="timer-container">Ad: <span id="timer">20</span>s</div>
+    <div id="adContainer">
+      <!-- Ad content will be loaded here -->
+      <iframe id="adIframe" width="100%" height="100%" frameborder="0"></iframe>
+    </div>
+    <button id="skipButton">Skip Ad</button>
+  </div>
+
+  <!-- Main App (initially hidden) -->
+  <div id="mainApp">
+    <div class="container">
+      <h1>Multi-Player Video App</h1>
+      <input type="text" id="videoUrl" placeholder="Enter YouTube video URL">
+      <button id="playButton">Play in 8 Players</button>
+
+      <div class="players" id="players">
+        <!-- Video players will be dynamically inserted here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Ad page functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      // Load the ad
+      const adIframe = document.getElementById('adIframe');
+      adIframe.src = 'https://compassionunsuccessful.com/d9xaxtprj?key=02bbf96dd6acaea5017937635eae7344';
+      
+      // Set up the timer
+      let seconds = 20;
+      const timerElement = document.getElementById('timer');
+      const skipButton = document.getElementById('skipButton');
+      
+      // Update the timer every second
+      const countdown = setInterval(function() {
+        seconds--;
+        timerElement.textContent = seconds;
+        
+        if (seconds <= 0) {
+          clearInterval(countdown);
+          skipButton.style.display = 'block';
+        }
+      }, 1000);
+      
+      // Skip button functionality
+      skipButton.addEventListener('click', function() {
+        document.getElementById('adPage').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+      });
+    });
+
+    // Main app functionality
+    document.getElementById('playButton').addEventListener('click', function () {
+      const videoUrl = document.getElementById('videoUrl').value;
+      const playersContainer = document.getElementById('players');
+
+      // Clear previous players
+      playersContainer.innerHTML = '';
+
+      // Extract YouTube video ID (for YouTube URLs)
+      const videoId = extractYouTubeId(videoUrl);
+
+      if (!videoId) {
+        alert('Invalid YouTube URL. Please enter a valid YouTube video URL.');
+        return;
+      }
+
+      // Create 8 iframes for the video
+      for (let i = 0; i < 8; i++) {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube.com/embed/${videoId}`;
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframe.allowFullscreen = true;
+        playersContainer.appendChild(iframe);
+      }
+    });
+
+    // Function to extract YouTube video ID from URL
+    function extractYouTubeId(url) {
+      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+      const match = url.match(regExp);
+      return match && match[2].length === 11 ? match[2] : null;
+    }
+  </script>
+</body>
+</html>
